@@ -25,6 +25,9 @@ __pycache__/
 *$py.class
 .venv/
 backend/venv/
+# 本番の venv は版ごとの実体 backend/venv-*/ と、それを指すリンク backend/venv
+backend/venv
+backend/venv-*/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

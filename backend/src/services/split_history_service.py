@@ -20,8 +20,7 @@ def custom_prepare_request(self, request):
 
 requests.Session.prepare_request = custom_prepare_request
 
-import yfinance as yf  # noqa: E402
-
+from src.external.yfinance_compat import yf  # noqa: E402
 from src.models import StockSplit  # noqa: E402
 from src.repositories.stock_split_repository import StockSplitRepository  # noqa: E402
 

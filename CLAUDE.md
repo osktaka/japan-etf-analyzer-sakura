@@ -54,12 +54,12 @@ make help
 
 | レイヤー | 開発環境 | 本番環境 |
 |----------|----------|----------|
-| バックエンド | Flask (Python 3.9) | Flask (Python 3.9.18) |
+| バックエンド | Flask (Python 3.14、`backend/Dockerfile`) | Flask (Python 3.14、pyenv。既定は `setup.sh` の `PYTHON_VERSION`) |
 | フロントエンド | React + Vite | ビルド済み静的ファイル |
 | データベース | SQLite | SQLite 3.37.2 (2022-01-06) |
 | 環境 | Docker Compose | さくらレンタルサーバー スタンダード |
 | OS | Debian (Docker) | FreeBSD 13.0 |
-| OpenSSL | - | 1.0.2-chacha（重要制約） |
+| OpenSSL | - | システム 1.1.1k。Python は自前ビルドの 3.5（`~/local/openssl-3.5`）にリンク |
 
 ## 本番環境固有の設定
 
@@ -242,7 +242,7 @@ bash scripts/cron-batch.sh --help
 ssh user@server
 cd ~/www/japan-etf-analyzer
 git pull
-./setup.sh     # venv構築、シンボリックリンク作成（初回のみ）
+./setup.sh     # venv構築、シンボリックリンク作成（初回のみ。版上げは docs/06 4.4）
 ./migrate.sh   # DBマイグレーション（スキーマ変更時）
 # .envファイルを編集（初回のみ）
 ```
@@ -328,21 +328,12 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 ### 依存ライブラリのバージョン制約
 
-#### OpenSSL 1.0.2互換性
-FreeBSD 13.0のOpenSSL 1.0.2により、以下のバージョン制約が必要:
-- `urllib3 < 2.0`: v2.0以降はOpenSSL 1.1.1+が必要
-- `requests < 2.29.0`: urllib3 v2依存を避けるため
+版の正典は `backend/requirements.txt`・`backend/constraints.txt`・`backend/build-constraints.txt`（固定理由は各ファイルのコメントと `docs/06_インフラ設計.md` 3.3）。
 
-#### FreeBSDビルド制約
-- `numpy==1.19.5`: メモリ消費が少なく、FreeBSD環境でビルド可能
-- `pandas==1.3.5`: numpy 1.19.5との互換性
-- `yfinance==0.1.63`: cryptography 2.x系と互換性あり
-- `CRYPTOGRAPHY_DONT_BUILD_RUST=1`: setup.shで自動設定
+- `yfinance==0.1.63`: 1.x は curl_cffi 必須で FreeBSD に wheel が無い。pandas 2.x では落ちるので、**yfinance は必ず `from src.external.yfinance_compat import yf` で import する**
+- numpy・pandas は本番でソースビルドになる（数時間）。並列数を絞る ninja ラッパーと constraints の渡し方は `setup.sh` が持つ
 
-**重要**: requirements.txtの変更後は必ずvenvを再構築:
-```bash
-rm -rf backend/venv && ./setup.sh
-```
+**重要**: requirements.txt や Python の版を変えたら、稼働中の venv に pip install せず、新しい venv を作って `backend/venv`（リンク）を切り替える。`rm -rf backend/venv` はしない（サイトと cron が止まる）。手順は `docs/06_インフラ設計.md` 4.4。
 
 ## 内部構造ガイド
 

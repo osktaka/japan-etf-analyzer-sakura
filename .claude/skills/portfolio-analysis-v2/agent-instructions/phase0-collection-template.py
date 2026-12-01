@@ -273,7 +273,7 @@ with app.app_context():
             db_dividend_yields[etf['code']] = etf['dividend_yield']
 
     try:
-        import yfinance as yf
+        from src.external.yfinance_compat import yf
         from datetime import datetime, timedelta
         three_years_ago = datetime.now() - timedelta(days=3*365)
         dividend_fetch_errors = []

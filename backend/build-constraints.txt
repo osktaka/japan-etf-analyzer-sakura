@@ -1,0 +1,4 @@
+# sdist ビルドの隔離環境に入る numpy を固定する（PIP_BUILD_CONSTRAINT 用）。
+# pandas 2.3.3 のビルド依存は numpy>=2.0 で、無指定だと最新 numpy を別途ソースビルドする。
+# pip 26 では PIP_CONSTRAINT はビルド隔離環境に効かないため別ファイルにしている。
+numpy==2.3.5

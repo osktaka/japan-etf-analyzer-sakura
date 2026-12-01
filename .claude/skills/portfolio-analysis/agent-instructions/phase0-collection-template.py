@@ -166,7 +166,19 @@ if len(etf_codes) >= 2:
 # 7. yfinance配当データ取得（3年分、年別集計）
 dividend_data = {}
 try:
-    import yfinance as yf
+    # このスクリプトは WORK_DIR へ写して実行されるため、src を含む階層を探して sys.path に足す
+    # （候補: APP_BASE_DIR → /app（Docker）→ 実行時のカレントから親を遡る）
+    import os
+    _base = os.environ.get("APP_BASE_DIR")
+    _candidates = [Path(_base), Path(_base) / "backend"] if _base else []
+    _candidates.append(Path("/app"))
+    for _parent in [Path.cwd(), *Path.cwd().parents]:
+        _candidates += [_parent / "backend", _parent]
+    for _cand in _candidates:
+        if (_cand / "src" / "external" / "yfinance_compat.py").is_file():
+            sys.path.insert(0, str(_cand))
+            break
+    from src.external.yfinance_compat import yf
     from datetime import datetime, timedelta
     three_years_ago = datetime.now() - timedelta(days=3*365)
     dividend_fetch_errors = []
@@ -200,10 +212,10 @@ try:
     else:
         record_status('dividend_data', data={})
         print("配当データ: 全銘柄で配当データなし")
-except ImportError:
-    print("yfinanceがインストールされていません。配当データをスキップします。")
+except ImportError as e:
+    print(f"yfinance（互換層）を import できません: {e}。配当データをスキップします。")
     dividend_data = None
-    record_status('dividend_data', error="yfinanceモジュールが利用不可")
+    record_status('dividend_data', error=f"yfinance互換層を import できない: {e}")
 except Exception as e:
     print(f"配当データ取得で予期しないエラー: {e}")
     dividend_data = None

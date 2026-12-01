@@ -30,7 +30,9 @@ def custom_prepare_request(self, request):
 
 requests.Session.prepare_request = custom_prepare_request
 
-import yfinance as yf  # noqa: E402
+# yfinance は互換層（src/external/yfinance_compat.py）経由で読む。DB には触れない
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.external.yfinance_compat import yf  # noqa: E402
 
 # AM用ティッカー（米国指標）
 # 各エントリは (ticker_symbol, metadata) のタプル

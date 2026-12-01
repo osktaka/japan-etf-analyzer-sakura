@@ -195,7 +195,7 @@ def update_single_etf(
         return "skipped"
 
     try:
-        import yfinance as yf
+        from src.external.yfinance_compat import yf
 
         ticker = f"{code}.T"
         stock = yf.Ticker(ticker)

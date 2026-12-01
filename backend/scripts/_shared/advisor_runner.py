@@ -360,7 +360,7 @@ class AdvisorRunner:
     def _fetch_benchmark_return(self) -> Optional[float]:
         """過去5営業日のN225リターン(%) を計算."""
         try:
-            import yfinance as yf
+            from src.external.yfinance_compat import yf
 
             ticker = yf.Ticker("^N225")
             df = ticker.history(period="10d", auto_adjust=False)
@@ -508,7 +508,7 @@ class AdvisorRunner:
         失敗時はNone (None = ルール未発火扱い).
         """
         try:
-            import yfinance as yf
+            from src.external.yfinance_compat import yf
 
             ticker = yf.Ticker("^N225")
             df = ticker.history(period="5d", auto_adjust=False)

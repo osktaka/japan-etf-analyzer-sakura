@@ -3,8 +3,7 @@ import logging
 from datetime import date, datetime
 from typing import Optional
 
-import yfinance as yf
-
+from src.external.yfinance_compat import yf
 from src.models import StockSplit
 from src.repositories import StockSplitRepository
 

@@ -1,4 +1,4 @@
-#!/home/kima3/.pyenv/versions/3.9.18/bin/python3
+#!/home/kima3/www/japan-etf-analyzer/backend/venv/bin/python
 # -*- coding: utf-8 -*-
 """Flask CGI entry point for Sakura rental server."""
 
@@ -10,8 +10,15 @@ from pathlib import Path
 APP_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP_ROOT / "backend"))
 
-# venv有効化（本番環境）
-venv_site_packages = APP_ROOT / "backend" / "venv" / "lib" / "python3.9" / "site-packages"
+# venv有効化（本番環境）。shebang も backend/venv（リンク）を指し、版の切替はリンク1本で済ませる
+venv_site_packages = (
+    APP_ROOT
+    / "backend"
+    / "venv"
+    / "lib"
+    / "python{}.{}".format(*sys.version_info[:2])
+    / "site-packages"
+)
 if venv_site_packages.exists():
     sys.path.insert(0, str(venv_site_packages))
 

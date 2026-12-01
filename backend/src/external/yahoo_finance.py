@@ -100,7 +100,7 @@ class YahooFinanceClient:
     @staticmethod
     def _fetch_from_yfinance(code: str, days: int) -> List[Dict]:
         """Fetch real data from Yahoo Finance using yfinance."""
-        import yfinance as yf
+        from src.external.yfinance_compat import yf
 
         ticker = f"{code}.T"  # 東証ティッカー形式
         stock = yf.Ticker(ticker)
@@ -207,7 +207,7 @@ class YahooFinanceClient:
             return YahooFinanceClient._get_mock_current_price(code)
 
         try:
-            import yfinance as yf
+            from src.external.yfinance_compat import yf
 
             ticker = f"{code}.T"
             stock = yf.Ticker(ticker)
