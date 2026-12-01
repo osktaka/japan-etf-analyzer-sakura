@@ -68,6 +68,9 @@ else
     if [ -x "$HOME/local/bin/ninja-j2" ]; then
         export NINJA="$HOME/local/bin/ninja-j2"
     fi
+    # meson の cython 確認は pkg-config の python3 でヘッダを探す。無指定だと /usr/local の
+    # python3.pc（3.8）を拾い「Cython requires Python 3.9+」で止まるため、venv の版の .pc を先に見せる
+    export PKG_CONFIG_PATH="$(dirname "$(dirname "$PYTHON_PATH")")/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
     "$VENV_DIR/bin/python" -m pip install -r backend/requirements.txt
     touch "$MARKER"
     echo "  ✓ Dependencies installed"
