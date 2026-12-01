@@ -10,7 +10,7 @@ import logging
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional
 from zoneinfo import ZoneInfo
 
 logger = logging.getLogger(__name__)
@@ -85,11 +85,8 @@ def _resolve_user_id(user_repo_cls, user_id_str: str) -> Optional[int]:
         try:
             from src.models.user import User
             from src.models import db
-            user = (
-                db.session.query(User)
-                .filter(User.user_id == user_id_str)
-                .first()
-            )
+
+            user = db.session.query(User).filter(User.user_id == user_id_str).first()
         except Exception:
             return None
     return user.id if user else None
@@ -179,8 +176,12 @@ class AdvisorRunner:
             logger.warning(
                 "User %r not found, building empty context", self.user_id_str
             )
-            summary = {"total_asset": 0.0, "total_value": 0.0, "cash_balance": 0.0,
-                       "holdings_count": 0}
+            summary = {
+                "total_asset": 0.0,
+                "total_value": 0.0,
+                "cash_balance": 0.0,
+                "holdings_count": 0,
+            }
             holdings: List[Dict] = []
         else:
             try:
@@ -189,8 +190,12 @@ class AdvisorRunner:
                 holdings = ps.get_holdings(user_id_int)
             except Exception as e:
                 logger.exception("Portfolio query failed: %s", e)
-                summary = {"total_asset": 0.0, "total_value": 0.0,
-                           "cash_balance": 0.0, "holdings_count": 0}
+                summary = {
+                    "total_asset": 0.0,
+                    "total_value": 0.0,
+                    "cash_balance": 0.0,
+                    "holdings_count": 0,
+                }
                 holdings = []
 
         if kind == "morning":
@@ -202,8 +207,12 @@ class AdvisorRunner:
             overnight = self._fetch_overnight_safe()
             previous_evening_summary = self._load_previous_evening_summary(today)
             return deps["build_morning_context"](
-                strategy=strategy, today=today, user_id=self.user_id_str,
-                summary=summary, rebalance_plan=rebalance_plan, triggers=(),
+                strategy=strategy,
+                today=today,
+                user_id=self.user_id_str,
+                summary=summary,
+                rebalance_plan=rebalance_plan,
+                triggers=(),
                 overnight=overnight,
                 previous_evening_summary=previous_evening_summary,
             )
@@ -220,10 +229,12 @@ class AdvisorRunner:
         )
         n225_change = self._fetch_n225_change(deps)
         triggers = deps["evaluate_mechanical_rules"](
-            strategy=strategy, holdings=holdings,
+            strategy=strategy,
+            holdings=holdings,
             n225_change_pct=n225_change,
             allocation_drifts=drifts,
-            today=today, user_id=self.user_id_str,
+            today=today,
+            user_id=self.user_id_str,
         )
 
         if kind == "evening":
@@ -235,8 +246,12 @@ class AdvisorRunner:
             if rebalance_plan is not None and self.user_id_str == "test":
                 self._persist_evening_summary(today, rebalance_plan)
             return deps["build_evening_context"](
-                strategy=strategy, today=today, user_id=self.user_id_str,
-                summary=summary, drifts=drifts, triggers=triggers,
+                strategy=strategy,
+                today=today,
+                user_id=self.user_id_str,
+                summary=summary,
+                drifts=drifts,
+                triggers=triggers,
                 rebalance_plan=rebalance_plan,
             )
 
@@ -244,8 +259,12 @@ class AdvisorRunner:
         portfolio_ret = self._fetch_portfolio_return(deps, user_id_int)
         benchmark_ret = self._fetch_benchmark_return()
         return deps["build_weekly_context"](
-            strategy=strategy, today=today, user_id=self.user_id_str,
-            summary=summary, drifts=drifts, triggers=triggers,
+            strategy=strategy,
+            today=today,
+            user_id=self.user_id_str,
+            summary=summary,
+            drifts=drifts,
+            triggers=triggers,
             portfolio_return_pct=portfolio_ret,
             benchmark_return_pct=benchmark_ret,
             period_label="過去5営業日",
@@ -256,23 +275,25 @@ class AdvisorRunner:
         user_id_int = _resolve_user_id(deps["UserRepository"], self.user_id_str)
         if user_id_int is None:
             holdings: List[Dict] = []
-            summary = {"cash_balance": 0.0}
+            _summary = {"cash_balance": 0.0}
         else:
             try:
                 ps = deps["PortfolioService"]()
                 holdings = ps.get_holdings(user_id_int)
-                summary = ps.get_portfolio_summary(user_id_int)
+                _summary = ps.get_portfolio_summary(user_id_int)
             except Exception:
                 holdings = []
-                summary = {"cash_balance": 0.0}
+                _summary = {"cash_balance": 0.0}
 
         n225_change = self._fetch_n225_change(deps)
         # watcher は配分逸脱を見ない（場中ではノイズ多）
         all_triggers = deps["evaluate_mechanical_rules"](
-            strategy=strategy, holdings=holdings,
+            strategy=strategy,
+            holdings=holdings,
             n225_change_pct=n225_change,
             allocation_drifts=(),  # 配分は夕方バッチに任せる
-            today=today, user_id=self.user_id_str,
+            today=today,
+            user_id=self.user_id_str,
         )
 
         # 重複抑止: 送信済(notified=True)はスキップ、未送信は再送対象として扱う
@@ -307,7 +328,9 @@ class AdvisorRunner:
             new_triggers.append(t)
 
         return deps["build_alert_context"](
-            strategy=strategy, today=today, user_id=self.user_id_str,
+            strategy=strategy,
+            today=today,
+            user_id=self.user_id_str,
             triggers=tuple(new_triggers),
         )
 
@@ -362,10 +385,9 @@ class AdvisorRunner:
         if user_id_int is None:
             return None
         try:
-            return deps["PortfolioRebalanceService"](
-                strategy
-            ).calculate_rebalance_plan(
-                user_id=user_id_int, as_of_date=today,
+            return deps["PortfolioRebalanceService"](strategy).calculate_rebalance_plan(
+                user_id=user_id_int,
+                as_of_date=today,
             )
         except Exception as e:  # noqa: BLE001
             logger.warning(
@@ -392,17 +414,22 @@ class AdvisorRunner:
             # 件数 (sell_actions_count / buy_actions_count) も top3 と整合させるため
             # フィルタ後の値で永続化する（夕方メールの「件数」表示と一致させる）.
             filtered_sells = filter_actions_for_display(
-                plan.sell_actions, plan.holdings_snapshots, action_type="sell",
+                plan.sell_actions,
+                plan.holdings_snapshots,
+                action_type="sell",
             )
             filtered_buys = filter_actions_for_display(
-                plan.buy_actions, plan.holdings_snapshots, action_type="buy",
+                plan.buy_actions,
+                plan.holdings_snapshots,
+                action_type="buy",
             )
             summary_dict: Dict[str, Any] = {
                 "date": today.isoformat(),
                 "is_rebalance_day": bool(plan.is_rebalance_day),
                 "next_rebalance_date": (
                     plan.next_rebalance_date.isoformat()
-                    if plan.next_rebalance_date is not None else None
+                    if plan.next_rebalance_date is not None
+                    else None
                 ),
                 "days_to_next_rebalance": int(plan.days_to_next_rebalance),
                 "sell_actions_count": len(filtered_sells),
@@ -447,7 +474,8 @@ class AdvisorRunner:
                 logger.warning("Failed to read %s: %s", candidate, e)
         logger.info(
             "No previous evening summary found within %d days of %s",
-            EVENING_SUMMARY_FALLBACK_DAYS, today,
+            EVENING_SUMMARY_FALLBACK_DAYS,
+            today,
         )
         return None
 

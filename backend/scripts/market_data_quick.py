@@ -43,10 +43,13 @@ TICKERS = {
     "us10y": {"symbol": "^TNX", "data_type": "index"},
     "nikkei_futures": {"symbol": "NKD=F", "data_type": "futures"},
     "usdjpy": {"symbol": "USDJPY=X", "data_type": "fx"},
-    "wti_oil": {"symbol": "CL=F", "data_type": "commodity"},      # WTI原油先物
-    "gold": {"symbol": "GC=F", "data_type": "commodity"},          # 金先物
-    "us3m": {"symbol": "^IRX", "data_type": "index"},          # 米13週国債利回り（短期金利指標）
-    "sox": {"symbol": "^SOX", "data_type": "index"},            # フィラデルフィア半導体指数
+    "wti_oil": {"symbol": "CL=F", "data_type": "commodity"},  # WTI原油先物
+    "gold": {"symbol": "GC=F", "data_type": "commodity"},  # 金先物
+    "us3m": {
+        "symbol": "^IRX",
+        "data_type": "index",
+    },  # 米13週国債利回り（短期金利指標）
+    "sox": {"symbol": "^SOX", "data_type": "index"},  # フィラデルフィア半導体指数
 }
 
 # PM用追加ティッカー（東証指標）
@@ -55,37 +58,37 @@ TICKERS = {
 # data_type: "index" = 指数直接取得, "etf_proxy" = ETFで指数を代替取得
 # etf_proxy の場合: proxy_for（代替元指数名）, etf_code（ETFコード）を付与
 PM_TICKERS = {
-    "nikkei225": {"symbol": "^N225", "data_type": "index"},       # 日経平均株価
+    "nikkei225": {"symbol": "^N225", "data_type": "index"},  # 日経平均株価
     "topix_etf": {
         "symbol": "1306.T",
         "data_type": "etf_proxy",
         "proxy_for": "TOPIX",
         "etf_code": "1306",
-    },     # TOPIX連動型ETF（TOPIX代替、^TPXはyfinance非対応）
+    },  # TOPIX連動型ETF（TOPIX代替、^TPXはyfinance非対応）
     "growth250": {
         "symbol": "2516.T",
         "data_type": "etf_proxy",
         "proxy_for": "東証グロース市場250指数",
         "etf_code": "2516",
-    },      # MAXIS東証グロース250 ETF（グロース250指数の代替）
+    },  # MAXIS東証グロース250 ETF（グロース250指数の代替）
     "reit_index": {
         "symbol": "1343.T",
         "data_type": "etf_proxy",
         "proxy_for": "東証REIT指数",
         "etf_code": "1343",
-    },     # NEXT FUNDS 東証REIT指数連動型ETF
+    },  # NEXT FUNDS 東証REIT指数連動型ETF
     "bank_etf": {
         "symbol": "1615.T",
         "data_type": "etf_proxy",
         "proxy_for": "東証銀行業株価指数",
         "etf_code": "1615",
-    },      # 東証銀行業株価指数ETF（銀行セクター代替）
+    },  # 東証銀行業株価指数ETF（銀行セクター代替）
     "it_etf": {
         "symbol": "1626.T",
         "data_type": "etf_proxy",
         "proxy_for": "情報通信・サービスその他指数",
         "etf_code": "1626",
-    },        # NEXT FUNDS 情報通信・サービスその他ETF
+    },  # NEXT FUNDS 情報通信・サービスその他ETF
 }
 
 # 米国プレマーケット用追加ティッカー（22:00 JST用）
@@ -128,6 +131,7 @@ def _load_active_theme_etfs():
             "etf_code": entry["etf_code"],
         }
     return tickers
+
 
 # テクニカル指標を算出するティッカー名の定義
 # AM用: S&P500, NASDAQ に RSI のみ
@@ -177,7 +181,7 @@ def calc_bollinger(closes, period=20, num_std=2):
     window = closes[-period:]
     sma = sum(window) / period
     variance = sum((x - sma) ** 2 for x in window) / period
-    std = variance ** 0.5
+    std = variance**0.5
     if std == 0:
         return 0.0
     current = closes[-1]
@@ -199,24 +203,24 @@ def calc_volume_ratio(volumes, period=5):
 # 09:00寄り〜11:30前場引け / 12:30後場寄り〜15:30引け（2024-11-05以降の延長後場）
 # 将来 yfinance の interval="5m" 実データで再較正できる。
 VOLUME_PROGRESS_CURVE = {
-    540: 0.06,   # 09:00 寄り(寄り付き auction)
-    570: 0.18,   # 09:30
-    600: 0.27,   # 10:00
-    630: 0.34,   # 10:30
-    660: 0.40,   # 11:00
-    690: 0.46,   # 11:30 前場引け
-    750: 0.49,   # 12:30 後場寄り
-    780: 0.55,   # 13:00
-    810: 0.61,   # 13:30
-    840: 0.67,   # 14:00
-    870: 0.74,   # 14:30
-    900: 0.82,   # 15:00
-    930: 1.00,   # 15:30 引け(closing auction)
+    540: 0.06,  # 09:00 寄り(寄り付き auction)
+    570: 0.18,  # 09:30
+    600: 0.27,  # 10:00
+    630: 0.34,  # 10:30
+    660: 0.40,  # 11:00
+    690: 0.46,  # 11:30 前場引け
+    750: 0.49,  # 12:30 後場寄り
+    780: 0.55,  # 13:00
+    810: 0.61,  # 13:30
+    840: 0.67,  # 14:00
+    870: 0.74,  # 14:30
+    900: 0.82,  # 15:00
+    930: 1.00,  # 15:30 引け(closing auction)
 }
 
 
 LUNCH_START = 11 * 60 + 30  # 11:30 前場引け
-LUNCH_END = 12 * 60 + 30    # 12:30 後場寄り
+LUNCH_END = 12 * 60 + 30  # 12:30 後場寄り
 
 
 def expected_volume_progress(hour, minute):
@@ -347,7 +351,9 @@ def calc_ichimoku(highs, lows, closes):
 
         if tenkan_above_kijun and above_cloud and chikou_above:
             three_signals = "bullish"  # 三役好転
-        elif (not tenkan_above_kijun) and (current < cloud_bottom) and (not chikou_above):
+        elif (
+            (not tenkan_above_kijun) and (current < cloud_bottom) and (not chikou_above)
+        ):
             three_signals = "bearish"  # 三役逆転
         else:
             three_signals = "mixed"
@@ -455,14 +461,10 @@ def build_technical(name, closes, volumes, highs=None, lows=None, as_of=None):
             sma75 = calc_sma(closes, 75)
             if sma25 is not None:
                 tech["sma25"] = round(sma25, 2)
-                tech["sma25_deviation"] = round(
-                    (closes[-1] - sma25) / sma25 * 100, 2
-                )
+                tech["sma25_deviation"] = round((closes[-1] - sma25) / sma25 * 100, 2)
             if sma75 is not None:
                 tech["sma75"] = round(sma75, 2)
-                tech["sma75_deviation"] = round(
-                    (closes[-1] - sma75) / sma75 * 100, 2
-                )
+                tech["sma75_deviation"] = round((closes[-1] - sma75) / sma75 * 100, 2)
 
             # SMA25×75クロス判定
             if sma25 is not None and sma75 is not None and len(closes) >= 76:
@@ -609,12 +611,16 @@ def fetch_market_data(
             # 3営業日騰落率
             if len(hist) >= 4:
                 close_3d_ago = float(hist.iloc[-4]["Close"])
-                entry["change_3d"] = round(((price - close_3d_ago) / close_3d_ago) * 100, 2)
+                entry["change_3d"] = round(
+                    ((price - close_3d_ago) / close_3d_ago) * 100, 2
+                )
 
             # 5営業日騰落率
             if len(hist) >= 6:
                 close_5d_ago = float(hist.iloc[-6]["Close"])
-                entry["change_5d"] = round(((price - close_5d_ago) / close_5d_ago) * 100, 2)
+                entry["change_5d"] = round(
+                    ((price - close_5d_ago) / close_5d_ago) * 100, 2
+                )
 
             # VIXのみポイント変動も追加
             if name == "vix" and prev_close is not None:
@@ -644,12 +650,8 @@ def fetch_market_data(
         try:
             nk_tech = result["nikkei225"]["technical"]
             topix_hist = hist_cache["topix_etf"]
-            topix_volumes = [
-                float(row["Volume"]) for _, row in topix_hist.iterrows()
-            ]
-            topix_closes = [
-                float(row["Close"]) for _, row in topix_hist.iterrows()
-            ]
+            topix_volumes = [float(row["Volume"]) for _, row in topix_hist.iterrows()]
+            topix_closes = [float(row["Close"]) for _, row in topix_hist.iterrows()]
             # volume_ratioフォールバック
             if not nk_tech.get("volume_ratio"):
                 fallback_vr = calc_volume_ratio(topix_volumes, 5)
@@ -675,8 +677,10 @@ def fetch_market_data(
             spread = result["us10y"]["price"] - result["us3m"]["price"]
             result["yield_curve"] = {
                 "spread_10y3m": round(spread, 2),
-                "status": "inverted" if spread < 0
-                else "normal" if spread > 1.0
+                "status": "inverted"
+                if spread < 0
+                else "normal"
+                if spread > 1.0
                 else "flat",
             }
         except Exception:
@@ -722,9 +726,15 @@ def fetch_market_data(
         # SMAクロス
         if "sma_cross" in nk_tech:
             signal_count += 1
-            if nk_tech["sma_cross"]["type"] == "golden_cross" or nk_tech["sma_cross"]["spread"] > 0:
+            if (
+                nk_tech["sma_cross"]["type"] == "golden_cross"
+                or nk_tech["sma_cross"]["spread"] > 0
+            ):
                 bullish_signals += 1
-            elif nk_tech["sma_cross"]["type"] == "dead_cross" or nk_tech["sma_cross"]["spread"] < 0:
+            elif (
+                nk_tech["sma_cross"]["type"] == "dead_cross"
+                or nk_tech["sma_cross"]["spread"] < 0
+            ):
                 bearish_signals += 1
         # 週足RSI
         if "weekly_rsi14" in nk_tech:
@@ -734,7 +744,9 @@ def fetch_market_data(
             elif nk_tech["weekly_rsi14"] < 50:
                 bearish_signals += 1
         # 出来高ダイバージェンス
-        if "volume_analysis" in nk_tech and nk_tech["volume_analysis"].get("divergence"):
+        if "volume_analysis" in nk_tech and nk_tech["volume_analysis"].get(
+            "divergence"
+        ):
             signal_count += 1
             if nk_tech["volume_analysis"]["divergence"] == "bullish":
                 bullish_signals += 1
@@ -746,8 +758,10 @@ def fetch_market_data(
             "bearish": bearish_signals,
             "neutral": signal_count - bullish_signals - bearish_signals,
             "total": signal_count,
-            "direction": "bullish" if bullish_signals > bearish_signals
-            else "bearish" if bearish_signals > bullish_signals
+            "direction": "bullish"
+            if bullish_signals > bearish_signals
+            else "bearish"
+            if bearish_signals > bullish_signals
             else "neutral",
         }
 
@@ -839,7 +853,8 @@ def fetch_overnight_data():
 
     # 1件も取得できなかった場合は呼び出し側に例外で通知（呼び出し側で try/except）
     success_count = sum(
-        1 for k, v in result.items()
+        1
+        for k, v in result.items()
         if k not in {"fetched_at", "fetch_duration_sec", "errors"}
         and isinstance(v, dict)
     )
