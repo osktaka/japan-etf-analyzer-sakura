@@ -2,6 +2,19 @@
 import { vi, afterEach } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 
+// Node 25+ は globalThis に localStorage/sessionStorage を持つ（--localstorage-file 未指定だと値は undefined）。
+// vitest 1.x は global に既にあるキーを jsdom から写さないため、jsdom の Storage で上書きする。
+const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window
+if (jsdomWindow) {
+  for (const key of ['localStorage', 'sessionStorage'] as const) {
+    Object.defineProperty(globalThis, key, {
+      configurable: true,
+      writable: true,
+      value: jsdomWindow[key],
+    })
+  }
+}
+
 // Mock CSS modules
 const mockCSSModule = new Proxy(
   {},
