@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # マイグレーション実行スクリプト（本番環境用）
 # 使用方法: ./migrate.sh
 #
